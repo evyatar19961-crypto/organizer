@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E7C66">
+<title>המשימות שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1EE; --surface:#fff; --ink:#14262A; --muted:#5F7377; --line:#D9E0DC;
+  --accent:#0E7C66; --accent-ink:#fff;
+  --high:#C2412D; --medium:#C98A12; --low:#6B8A99;
+  --outlook:#2563A8; --whatsapp:#1F9D55; --manual:#7A5C9E;
+  --nav-h:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Heebo",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;
+  padding-bottom:calc(var(--nav-h) + 90px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px;border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:14px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px;font-size:13px}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px;font-size:13px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* sections */
+h2.sec{font-size:15px;margin:18px 2px 8px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+h2.sec.late{color:var(--high)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+
+/* task */
+.task{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);
+  border-inline-start:5px solid var(--low);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.task.p-high{border-inline-start-color:var(--high)}
+.task.p-medium{border-inline-start-color:var(--medium)}
+.task.p-low{border-inline-start-color:var(--low)}
+.task.done{opacity:.55}
+.task.done .ttl{text-decoration:line-through}
+.chk{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);background:#fff;display:grid;place-items:center;font-weight:800;color:#fff;margin-top:1px}
+.task.done .chk{background:var(--accent);border-color:var(--accent)}
+.task .body{flex:1;min-width:0}
+.ttl{font-weight:700;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.tm{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.src{padding:1px 8px;border-radius:999px;color:#fff;font-size:12px}
+.s-outlook{background:var(--outlook)} .s-whatsapp{background:var(--whatsapp)} .s-manual{background:var(--manual)}
+.nt{margin-top:4px;font-size:13.5px;color:var(--muted);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+
+/* day note */
+.daynote{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.daynote label{font-size:13px;color:var(--muted);font-weight:700}
+.daynote textarea{width:100%;border:0;resize:vertical;min-height:54px;background:transparent;outline:none}
+.saved{font-size:12px;color:var(--accent);min-height:16px}
+
+/* planner */
+.nav-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.nav-row .mid{font-weight:800;font-size:18px;text-align:center;flex:1}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px}
+.slot{display:grid;grid-template-columns:52px 1fr;gap:8px;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
+.slot .h{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;padding-top:4px}
+.free{width:100%;height:100%;min-height:34px;border:1px dashed transparent;border-radius:10px;background:transparent;color:#9fb0b3;font-size:13px;text-align:start;padding:0 10px}
+.free:hover{border-color:var(--line)}
+.slot .task{margin-bottom:6px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.dcard.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(14,124,102,.15)}
+.dcard header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dcard header button{border:0;background:none;font-weight:800;font-size:16px;padding:0}
+.dcard .task{padding:7px 9px;margin-bottom:6px}
+.dcard .wn{font-size:13px;color:var(--muted);white-space:pre-line;margin:0 0 6px;overflow-wrap:anywhere}
+.add-mini{width:100%;border:1px dashed var(--line);background:transparent;border-radius:10px;padding:5px;color:var(--muted);font-size:13px}
+
+/* nav + fab */
+nav.bottom{position:fixed;inset:auto 0 0 0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);display:flex}
+nav.bottom button{flex:1;border:0;background:none;padding:10px 2px;font-size:12.5px;color:var(--muted);height:var(--nav-h);position:relative;line-height:1.15}
+nav.bottom button[aria-current=page]{color:var(--accent);font-weight:800}
+nav.bottom button[aria-current=page]::before{content:"";position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--high);color:#fff;font-size:11px;margin-inline-start:3px}
+.fab{position:fixed;z-index:31;inset-inline-start:16px;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));
+  width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(14,124,102,.4)}
+
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,25,28,.45)}
+dialog form{padding:16px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:19px}
+.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;font-weight:400;color:var(--ink);width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--high)}
+.origin{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:8px;padding:6px 10px}
+
+/* toast + login */
+#toast{position:fixed;z-index:60;inset-inline:12px;top:calc(12px + env(safe-area-inset-top,0px));display:grid;gap:8px;pointer-events:none}
+#toast div{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:auto}
+#login{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;place-items:center;text-align:center;padding:20px}
+#login.show{display:grid}
+#login h1{font-size:30px;margin:0 0 6px}
+#login p{color:var(--muted);margin:0 0 18px}
+@media (prefers-reduced-motion:no-preference){ dialog[open]{animation:pop .16s ease-out} @keyframes pop{from{transform:translateY(10px);opacity:0}} }
+@media (min-width:760px){ body{padding-bottom:calc(var(--nav-h) + 40px)} .fab{inset-inline-start:calc(50% - 470px)} }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div>
+    <h1>המשימות שלי</h1>
+    <p>התחברות עם חשבון Google כדי לסנכרן את המשימות.</p>
+    <button class="btn primary" id="btnLogin">התחברות עם Google</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap">
+  <div class="row">
+    <div><h1 id="hTitle">היום</h1><div class="sub" id="hSub"></div></div>
+    <div style="display:flex;gap:6px">
+      <button class="icon-btn" data-act="dedupe" id="btnDedupe" hidden>כפילויות</button>
+      <button class="icon-btn" data-act="signout">יציאה</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" aria-label="סינון לפי מקור"></div>
+</div></header>
+
+<main class="wrap" id="main" aria-live="polite"></main>
+
+<button class="fab" data-act="add" aria-label="משימה חדשה">+</button>
+<nav class="bottom" id="nav" aria-label="תצוגות"></nav>
+<div id="toast" role="status"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h3 id="dTitle">משימה חדשה</h3>
+    <label class="f">כותרת<input id="fTitle" required maxlength="200" autocomplete="off"></label>
+    <div class="two">
+      <label class="f">תאריך<input type="date" id="fDate"></label>
+      <label class="f">שעה<input type="time" id="fTime"></label>
+    </div>
+    <div class="two">
+      <label class="f">עדיפות
+        <select id="fPrio"><option value="high">גבוהה</option><option value="medium" selected>בינונית</option><option value="low">נמוכה</option></select>
+      </label>
+      <label class="f">תזכורת<input type="datetime-local" id="fRem"></label>
+    </div>
+    <label class="f">הערות<textarea id="fNotes"></textarea></label>
+    <div class="origin" id="fOrigin" hidden></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="btnDel">מחיקה</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" id="btnCancel">ביטול</button>
+        <button type="submit" class="btn primary">שמירה</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, addDoc, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot,
+  serverTimestamp, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+/* ===================== הגדרות — מלא את הערכים מה-Firebase Console ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyA02bX7-Ieq6Z8KONARKG0GSPChxARr5Zc",
+  authDomain: "my-daily-tasks-125bb.firebaseapp.com",
+  projectId: "my-daily-tasks-125bb",
+  storageBucket: "my-daily-tasks-125bb.firebasestorage.app",
+  messagingSenderId: "38968442852",
+  appId: "1:38968442852:web:c7f7d0943a163366a8d1f1",
+  measurementId: "G-WYD2LGM0TG"
+};
+const ALLOWED_EMAIL = "evyatar@topskyline.co.il";   // רק החשבון הזה מורשה להיכנס
+/* ======================================================================================== */
+
+const app = initializeApp(firebaseConfig);
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+const auth = getAuth(app);
+const TASKS = collection(db, "tasks");
+
+/* ---------- עזרי תאריך וטקסט ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parseYmd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const weekStart = s => addDays(s, -parseYmd(s).getDay());          // שבוע ישראלי: ראשון עד שבת
+const fmtDay = (s, o = { weekday: "long", day: "numeric", month: "long" }) => parseYmd(s).toLocaleDateString("he-IL", o);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clean = s => (s ?? "").toString().replace(/\r\n?/g, "\n").replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+const toDate = v => { if (!v) return null; if (typeof v.toDate === "function") return v.toDate(); const d = new Date(v); return isNaN(d) ? null : d; };
+const toLocalInput = d => `${ymd(d)}T${hm(d)}`;
+const today = () => ymd(new Date());
+
+const PRIO = { high: "גבוהה", medium: "בינונית", low: "נמוכה" };
+const PRIO_RANK = { high: 0, medium: 1, low: 2 };
+const PRIO_MAP = { "גבוה": "high", "גבוהה": "high", "בינוני": "medium", "בינונית": "medium", "נמוך": "low", "נמוכה": "low", "דחוף": "high" };
+const SRC = { outlook: "יומן", whatsapp: "וואטסאפ", manual: "ידני" };
+const SRC_MAP = { outlook: "outlook", whatsapp: "whatsapp", "ווצאפ": "whatsapp", "וואטסאפ": "whatsapp", "אאוטלוק": "outlook", manual: "manual", "ידני": "manual" };
+
+/* ---------- נרמול מסמך מ-Firestore (בטוח לשדות ריקים וירידות שורה) ---------- */
+function norm(id, d) {
+  const st = toDate(d.startTime);
+  let date = clean(d.dueDate || d.date);
+  let time = clean(d.time).replace(/^(\d):/, "0$1:");
+  if (st) {
+    if (!date) date = ymd(st);
+    if (!time && (st.getHours() || st.getMinutes())) time = hm(st);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = "";
+  if (!/^\d{2}:\d{2}$/.test(time)) time = "";
+
+  const lines = clean(d.title).split("\n").map(x => x.trim()).filter(Boolean);
+  const title = lines[0] || "(ללא כותרת)";
+  const notes = [clean(d.notes), lines.slice(1).join("\n")].filter(Boolean).join("\n");
+  const pr = clean(d.priority).toLowerCase();
+  const priority = PRIO[pr] ? pr : (PRIO_MAP[pr] || "medium");
+  const source = SRC_MAP[clean(d.source).toLowerCase()] || "manual";
+  const eventId = clean(d.eventId), messageId = clean(d.messageId);
+  const rem = toDate(d.reminderAt);
+  const created = toDate(d.createdAt);
+
+  const contentKey = `c:${title.toLowerCase().replace(/\s+/g, " ")}|${date}|${time}`;
+  const idKey = eventId ? `o:${eventId}` : messageId ? `w:${messageId}` : "";
+  return { id, title, notes, priority, source, date, time, done: d.done === true, eventId, messageId,
+           reminder: rem, created: created ? created.getTime() : 0, contentKey, idKey };
+}
+
+/* ---------- מניעת כפילויות: לפי eventId / messageId, ואחרת כותרת+תאריך+שעה ---------- */
+function dedupe(list) {
+  const sorted = [...list].sort((a, b) => (a.idKey ? 0 : 1) - (b.idKey ? 0 : 1) || a.created - b.created);
+  const seen = new Set(), keep = [], dups = [];
+  for (const t of sorted) {
+    if ((t.idKey && seen.has(t.idKey)) || seen.has(t.contentKey)) { dups.push(t); continue; }
+    if (t.idKey) seen.add(t.idKey);
+    seen.add(t.contentKey);
+    keep.push(t);
+  }
+  return { keep, dups };
+}
+
+/* ---------- מצב ---------- */
+let raw = [], tasks = [], dups = [], notes = {};
+let view = "today", srcFilter = "all";
+let planDay = today(), planWeek = weekStart(today());
+let editingId = null;
+
+const VIEWS = [
+  ["today", "היום"], ["tomorrow", "מחר"], ["week", "השבוע"],
+  ["important", "חשובות"], ["day", "תכנון יומי"], ["weekplan", "תכנון שבועי"]
+];
+
+const cmp = (a, b) => (a.done - b.done) || (a.time || "99:99").localeCompare(b.time || "99:99") ||
+  PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || a.title.localeCompare(b.title, "he");
+const visible = () => tasks.filter(t => srcFilter === "all" || t.source === srcFilter);
+const forDate = d => visible().filter(t => t.date === d).sort(cmp);
+
+/* ---------- Firestore: האזנה בזמן אמת ---------- */
+let unsub = [];
+function startSync() {
+  unsub.push(onSnapshot(TASKS, snap => {
+    raw = snap.docs.map(d => norm(d.id, d.data()));
+    const r = dedupe(raw); tasks = r.keep; dups = r.dups;
+    render();
+  }, err => toast("שגיאת סנכרון: " + err.message)));
+  unsub.push(onSnapshot(collection(db, "dayNotes"), snap => {
+    notes = {}; snap.docs.forEach(d => notes[d.id] = d.data().text || "");
+    if (!document.activeElement?.matches?.("textarea[data-note]")) render();
+  }));
+}
+const stopSync = () => { unsub.forEach(u => u()); unsub = []; raw = []; tasks = []; };
+
+const touch = () => ({ updatedAt: serverTimestamp() });
+const toggleDone = t => updateDoc(doc(db, "tasks", t.id), { done: !t.done, ...touch() }).catch(e => toast("השמירה נכשלה: " + e.message));
+
+/* ---------- תצוגות ---------- */
+function taskHTML(t, { showDate = false } = {}) {
+  const rem = t.reminder ? `<span title="תזכורת">⏰ ${t.reminder.toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</span>` : "";
+  return `<article class="task p-${t.priority} ${t.done ? "done" : ""}" data-id="${t.id}">
+    <button class="chk" data-act="toggle" aria-label="${t.done ? "בטל סימון ביצוע" : "סמן כבוצע"}">${t.done ? "✓" : ""}</button>
+    <div class="body" data-act="edit">
+      <div class="ttl">${esc(t.title)}</div>
+      <div class="meta">
+        ${t.time ? `<span class="tm">${t.time}</span>` : ""}
+        <span class="src s-${t.source}">${SRC[t.source]}</span>
+        <span>${PRIO[t.priority]}</span>
+        ${showDate && t.date ? `<span>${fmtDay(t.date, { weekday: "short", day: "numeric", month: "numeric" })}</span>` : ""}
+        ${rem}
+      </div>
+      ${t.notes ? `<div class="nt">${esc(t.notes)}</div>` : ""}
+    </div></article>`;
+}
+const list = (arr, o) => arr.length ? arr.map(t => taskHTML(t, o)).join("") : "";
+const empty = msg => `<div class="empty">${msg}</div>`;
+
+function noteBox(date) {
+  return `<div class="daynote"><label for="n-${date}">הערות ליום</label>
+    <textarea id="n-${date}" data-note="${date}" placeholder="מחשבות, סדר יום, דברים לזכור">${esc(notes[date] || "")}</textarea>
+    <div class="saved" id="s-${date}"></div></div>`;
+}
+
+function dayView(date, label) {
+  const items = forDate(date);
+  const late = date === today() ? visible().filter(t => t.date && t.date < date && !t.done).sort((a, b) => a.date.localeCompare(b.date) || cmp(a, b)) : [];
+  const noDate = date === today() ? visible().filter(t => !t.date && !t.done).sort(cmp) : [];
+  let h = noteBox(date);
+  if (late.length) h += `<h2 class="sec late">באיחור (${late.length})</h2>${list(late, { showDate: true })}`;
+  h += `<h2 class="sec">${label}</h2>${items.length ? list(items) : empty("אין משימות ליום הזה. אפשר ליהנות מהשקט או להוסיף משהו עם +")}`;
+  if (noDate.length) h += `<h2 class="sec">ללא תאריך</h2>${list(noDate)}`;
+  return h;
+}
+
+function weekView() {
+  const start = weekStart(today());
+  let h = "";
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(start, i), items = forDate(d);
+    h += `<h2 class="sec">${fmtDay(d)}${d === today() ? " (היום)" : ""}<span>${items.filter(t => !t.done).length} פתוחות</span></h2>`;
+    h += items.length ? list(items) : "";
+    if (notes[d]) h += `<div class="empty" style="text-align:start;white-space:pre-line;padding:10px 12px;margin-bottom:8px">${esc(notes[d])}</div>`;
+  }
+  return h;
+}
+
+function importantView() {
+  const items = visible().filter(t => t.priority === "high" && !t.done)
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || cmp(a, b));
+  return items.length ? list(items, { showDate: true }) : empty("אין משימות דחופות פתוחות.");
+}
+
+function dayPlanView() {
+  const items = forDate(planDay);
+  const timed = items.filter(t => t.time), untimed = items.filter(t => !t.time);
+  const open = items.filter(t => !t.done).length;
+  const busyHours = new Set(timed.map(t => t.time.slice(0, 2))).size;
+  let h = `<div class="nav-row">
+    <button class="btn" data-act="day-prev" aria-label="יום קודם">›</button>
+    <div class="mid">${fmtDay(planDay)}${planDay === today() ? "" : `<div><button class="chip" data-act="day-today">חזרה להיום</button></div>`}</div>
+    <button class="btn" data-act="day-next" aria-label="יום הבא">‹</button></div>
+    <div class="stats"><span class="stat">${open} משימות פתוחות</span><span class="stat">${items.length - open} הושלמו</span><span class="stat">${busyHours} שעות תפוסות</span></div>
+    ${noteBox(planDay)}`;
+  h += `<h2 class="sec">לפי שעות</h2>`;
+  for (let hr = 6; hr <= 23; hr++) {
+    const hh = pad(hr), here = timed.filter(t => t.time.slice(0, 2) === hh);
+    h += `<div class="slot"><div class="h">${hh}:00</div><div>${here.length ? list(here) :
+      `<button class="free" data-act="add" data-date="${planDay}" data-time="${hh}:00">פנוי · הוסף</button>`}</div></div>`;
+  }
+  const early = timed.filter(t => +t.time.slice(0, 2) < 6);
+  if (early.length) h += `<h2 class="sec">לפני 06:00</h2>${list(early)}`;
+  h += `<h2 class="sec">ללא שעה (${untimed.length})</h2>${untimed.length ? list(untimed) : empty("הכל משובץ לשעה.")}`;
+  return h;
+}
+
+function weekPlanView() {
+  let h = `<div class="nav-row">
+    <button class="btn" data-act="wk-prev" aria-label="שבוע קודם">›</button>
+    <div class="mid">${fmtDay(planWeek, { day: "numeric", month: "long" })} – ${fmtDay(addDays(planWeek, 6), { day: "numeric", month: "long" })}
+      ${planWeek === weekStart(today()) ? "" : `<div><button class="chip" data-act="wk-today">השבוע הנוכחי</button></div>`}</div>
+    <button class="btn" data-act="wk-next" aria-label="שבוע הבא">‹</button></div><div class="week">`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(planWeek, i), items = forDate(d);
+    h += `<section class="dcard ${d === today() ? "today" : ""}">
+      <header><button data-act="goday" data-date="${d}">${fmtDay(d, { weekday: "long", day: "numeric", month: "numeric" })}</button>
+      <span class="sub">${items.filter(t => !t.done).length}/${items.length}</span></header>
+      ${notes[d] ? `<p class="wn">${esc(notes[d])}</p>` : ""}
+      ${list(items)}
+      <button class="add-mini" data-act="add" data-date="${d}">+ הוסף</button></section>`;
+  }
+  return h + "</div>";
+}
+
+/* ---------- רינדור ---------- */
+function render() {
+  const t = today(), tm = addDays(t, 1);
+  const titles = {
+    today: ["היום", fmtDay(t)], tomorrow: ["מחר", fmtDay(tm)], week: ["השבוע", "ראשון עד שבת"],
+    important: ["חשובות", "עדיפות גבוהה, לא בוצעו"], day: ["תכנון יומי", "סדר יום וניצול זמן"], weekplan: ["תכנון שבועי", "כל הימים במבט אחד"]
+  };
+  $("#hTitle").textContent = titles[view][0]; $("#hSub").textContent = titles[view][1];
+  $("#btnDedupe").hidden = !dups.length; $("#btnDedupe").textContent = `כפילויות (${dups.length})`;
+
+  $("#chips").innerHTML = [["all", "הכל"], ["outlook", "יומן"], ["whatsapp", "וואטסאפ"], ["manual", "ידני"]]
+    .map(([k, l]) => `<button class="chip" data-act="src" data-src="${k}" aria-pressed="${srcFilter === k}">${l}</button>`).join("");
+
+  const impCount = tasks.filter(x => x.priority === "high" && !x.done).length;
+  $("#nav").innerHTML = VIEWS.map(([k, l]) =>
+    `<button data-act="view" data-view="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}${k === "important" && impCount ? `<span class="badge">${impCount}</span>` : ""}</button>`).join("");
+
+  const keepScroll = scrollY;
+  $("#main").innerHTML = ({
+    today: () => dayView(t, "משימות להיום"), tomorrow: () => dayView(tm, "משימות למחר"),
+    week: weekView, important: importantView, day: dayPlanView, weekplan: weekPlanView
+  })[view]();
+  scrollTo(0, keepScroll);
+}
+
+/* ---------- אירועים ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, card = el.closest("[data-id]"), t = card && tasks.find(x => x.id === card.dataset.id);
+  const acts = {
+    toggle: () => t && toggleDone(t),
+    edit: () => t && openEditor(t),
+    add: () => openEditor(null, { date: el.dataset.date, time: el.dataset.time }),
+    view: () => { view = el.dataset.view; render(); scrollTo(0, 0); },
+    src: () => { srcFilter = el.dataset.src; render(); },
+    "day-prev": () => { planDay = addDays(planDay, -1); render(); },
+    "day-next": () => { planDay = addDays(planDay, 1); render(); },
+    "day-today": () => { planDay = today(); render(); },
+    "wk-prev": () => { planWeek = addDays(planWeek, -7); render(); },
+    "wk-next": () => { planWeek = addDays(planWeek, 7); render(); },
+    "wk-today": () => { planWeek = weekStart(today()); render(); },
+    goday: () => { planDay = el.dataset.date; view = "day"; render(); scrollTo(0, 0); },
+    dedupe: removeDuplicates,
+    signout: () => signOut(auth)
+  };
+  acts[act]?.();
+});
+
+/* שמירת הערת יום אוטומטית (debounce) */
+const noteTimers = {};
+document.addEventListener("input", e => {
+  const ta = e.target.closest("textarea[data-note]"); if (!ta) return;
+  const date = ta.dataset.note; clearTimeout(noteTimers[date]);
+  const s = document.getElementById("s-" + date); if (s) s.textContent = "שומר...";
+  noteTimers[date] = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, "dayNotes", date), { text: ta.value, ...touch() }, { merge: true });
+      notes[date] = ta.value; if (s) s.textContent = "נשמר";
+    } catch (err) { if (s) s.textContent = "השמירה נכשלה"; }
+  }, 600);
+});
+
+/* ---------- עורך משימה ---------- */
+const dlg = $("#dlg");
+function openEditor(t, pre = {}) {
+  editingId = t ? t.id : null;
+  $("#dTitle").textContent = t ? "עריכת משימה" : "משימה חדשה";
+  $("#fTitle").value = t ? t.title : "";
+  $("#fDate").value = t ? t.date : (pre.date || (view === "tomorrow" ? addDays(today(), 1) : view === "day" ? planDay : today()));
+  $("#fTime").value = t ? t.time : (pre.time || "");
+  $("#fPrio").value = t ? t.priority : "medium";
+  $("#fNotes").value = t ? t.notes : "";
+  $("#fRem").value = t && t.reminder ? toLocalInput(t.reminder) : "";
+  $("#btnDel").style.visibility = t ? "visible" : "hidden";
+  const o = $("#fOrigin");
+  o.hidden = !(t && t.source !== "manual");
+  if (!o.hidden) o.textContent = t.source === "outlook" ? "המשימה הגיעה מיומן Outlook. שינוי כאן לא ישנה את האירוע ביומן." : "המשימה הגיעה מקבוצת הווטסאפ. שינוי כאן לא ישנה את ההודעה.";
+  dlg.showModal(); setTimeout(() => $("#fTitle").focus(), 50);
+}
+$("#btnCancel").onclick = () => dlg.close();
+$("#btnDel").onclick = async () => {
+  if (!editingId || !confirm("למחוק את המשימה?")) return;
+  try { await deleteDoc(doc(db, "tasks", editingId)); dlg.close(); } catch (e) { toast("המחיקה נכשלה: " + e.message); }
+};
+$("#frm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = clean($("#fTitle").value); if (!title) return $("#fTitle").focus();
+  const date = $("#fDate").value, time = $("#fTime").value, rem = $("#fRem").value;
+  const data = {
+    title, notes: clean($("#fNotes").value), priority: $("#fPrio").value,
+    dueDate: date || "", time: time || "",
+    reminderAt: rem ? Timestamp.fromDate(new Date(rem)) : deleteField(), ...touch()
+  };
+  try {
+    if (editingId) await updateDoc(doc(db, "tasks", editingId), data);
+    else {
+      const probe = norm("", { title, dueDate: date, time });
+      if (tasks.some(x => x.contentKey === probe.contentKey) && !confirm("קיימת משימה זהה באותו זמן. ליצור בכל זאת?")) return;
+      if (!rem) delete data.reminderAt;
+      await addDoc(TASKS, { ...data, source: "manual", done: false, createdAt: serverTimestamp() });
+    }
+    dlg.close();
+  } catch (err) { toast("השמירה נכשלה: " + err.message); }
+});
+
+/* ---------- ניקוי כפילויות ---------- */
+async function removeDuplicates() {
+  if (!dups.length || !confirm(`למחוק ${dups.length} כפילויות? נשמרת המשימה הוותיקה / זו עם מזהה חיצוני.`)) return;
+  try {
+    for (let i = 0; i < dups.length; i += 400) {
+      const b = writeBatch(db);
+      dups.slice(i, i + 400).forEach(t => b.delete(doc(db, "tasks", t.id)));
+      await b.commit();
+    }
+    toast("הכפילויות נמחקו");
+  } catch (e) { toast("הניקוי נכשל: " + e.message); }
+}
+
+/* ---------- תזכורות (כשהאפליקציה פתוחה) ---------- */
+function toast(msg, ms = 6000) {
+  const d = document.createElement("div"); d.textContent = msg; $("#toast").append(d); setTimeout(() => d.remove(), ms);
+}
+const fired = new Set(JSON.parse(localStorage.getItem("firedReminders") || "[]"));
+function checkReminders() {
+  const now = Date.now();
+  for (const t of tasks) {
+    if (!t.reminder || t.done) continue;
+    const key = `${t.id}:${t.reminder.getTime()}`;
+    if (t.reminder.getTime() <= now && now - t.reminder.getTime() < 12 * 3600e3 && !fired.has(key)) {
+      fired.add(key); localStorage.setItem("firedReminders", JSON.stringify([...fired].slice(-200)));
+      toast(`⏰ ${t.title}${t.time ? " · " + t.time : ""}`, 15000);
+      if ("Notification" in window && Notification.permission === "granted") new Notification("תזכורת", { body: t.title });
+    }
+  }
+}
+setInterval(checkReminders, 30000);
+document.addEventListener("click", () => { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }, { once: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { planDay = view === "day" ? planDay : planDay; render(); checkReminders(); } });
+
+/* ---------- התחברות ---------- */
+$("#btnLogin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => toast("ההתחברות נכשלה: " + e.message));
+onAuthStateChanged(auth, user => {
+  if (user && ALLOWED_EMAIL && user.email !== ALLOWED_EMAIL) { toast("החשבון הזה לא מורשה"); signOut(auth); return; }
+  $("#login").classList.toggle("show", !user);
+  stopSync();
+  if (user) startSync();
+});
+render();
+</script>
+</body>
+</html>
